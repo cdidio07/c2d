@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opportunity Tracker | C2D Partnerships</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/styles.css">
+<link rel="stylesheet" href="/assets/css/opportunities.css">
+</head>
+<body class="opp-body">
+<header class="opp-header">
+  <div class="opp-wrap opp-header__inner">
+    <div>
+      <p class="eyebrow eyebrow--light">C2D Partnerships</p>
+      <h1 class="opp-title">Opportunity Tracker</h1>
+    </div>
+    <div class="opp-header__actions">
+      <button type="button" class="btn btn--gold btn--sm" id="opp-add">New opportunity</button>
+      <button type="button" class="btn btn--ghost-light btn--sm" id="opp-export-csv">Export CSV</button>
+      <button type="button" class="btn btn--ghost-light btn--sm" id="opp-export-json">Back up</button>
+      <button type="button" class="btn btn--ghost-light btn--sm" id="opp-import">Restore</button>
+      <input type="file" id="opp-import-file" accept="application/json,.json" hidden>
+    </div>
+  </div>
+</header>
+
+<main class="opp-wrap opp-main">
+  <p class="opp-notice">Opportunities are saved only in this browser on this device. Use <strong>Back up</strong> regularly to keep a copy, and <strong>Restore</strong> to load it on another device.</p>
+
+  <section class="opp-kpis" aria-label="Pipeline summary">
+    <div class="opp-kpi"><span class="opp-kpi__label">Open opportunities</span><span class="opp-kpi__value" id="kpi-open">0</span></div>
+    <div class="opp-kpi"><span class="opp-kpi__label">Open pipeline</span><span class="opp-kpi__value" id="kpi-pipeline">&ndash;</span></div>
+    <div class="opp-kpi"><span class="opp-kpi__label">Weighted pipeline</span><span class="opp-kpi__value" id="kpi-weighted">&ndash;</span></div>
+    <div class="opp-kpi"><span class="opp-kpi__label">Won this year</span><span class="opp-kpi__value" id="kpi-won">&ndash;</span></div>
+    <div class="opp-kpi"><span class="opp-kpi__label">Next steps overdue</span><span class="opp-kpi__value" id="kpi-overdue">0</span></div>
+  </section>
+
+  <section class="opp-filters" aria-label="Filters">
+    <label class="opp-filter opp-filter--grow"><span>Search</span><input type="search" id="f-search" placeholder="Name, organization, contact, notes"></label>
+    <label class="opp-filter"><span>Stage</span><select id="f-stage"></select></label>
+    <label class="opp-filter"><span>Practice area</span><select id="f-practice"></select></label>
+    <label class="opp-filter"><span>Priority</span><select id="f-priority"></select></label>
+  </section>
+
+  <div class="opp-table-scroll">
+    <table class="opp-table">
+      <thead>
+        <tr>
+          <th scope="col"><button type="button" data-sort="name">Opportunity</button></th>
+          <th scope="col"><button type="button" data-sort="stage">Stage</button></th>
+          <th scope="col"><button type="button" data-sort="practiceArea">Practice area</button></th>
+          <th scope="col" class="num"><button type="button" data-sort="estimatedValue">Value</button></th>
+          <th scope="col" class="num"><button type="button" data-sort="probability">Prob.</button></th>
+          <th scope="col" class="num"><button type="button" data-sort="weighted">Weighted</button></th>
+          <th scope="col"><button type="button" data-sort="expectedCloseDate">Expected close</button></th>
+          <th scope="col"><button type="button" data-sort="nextStepDate">Next step</button></th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody id="opp-rows"></tbody>
+    </table>
+    <p class="opp-empty" id="opp-empty" hidden></p>
+  </div>
+</main>
+
+<dialog class="opp-dialog" id="opp-dialog" aria-labelledby="opp-dialog-title">
+  <form id="opp-form" novalidate>
+    <div class="opp-dialog__head">
+      <h2 id="opp-dialog-title">New opportunity</h2>
+      <button type="button" class="opp-dialog__close" id="opp-cancel-x" aria-label="Close">&times;</button>
+    </div>
+    <div class="opp-dialog__body" id="opp-fields"></div>
+    <div class="opp-dialog__foot">
+      <button type="button" class="opp-delete" id="opp-delete" hidden>Delete</button>
+      <span class="opp-dialog__error" id="opp-error" role="alert"></span>
+      <button type="button" class="btn btn--outline btn--sm" id="opp-cancel">Cancel</button>
+      <button type="submit" class="btn btn--navy btn--sm">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/assets/js/opportunities.js" defer></script>
+</body>
+</html>
