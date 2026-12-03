@@ -1,349 +1,48 @@
-(function () {
-  "use strict";
 
-  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------------- Intro splash ---------------- */
-  var splash = document.getElementById("splash");
-  if (splash) {
-    var html = document.documentElement;
-    var skipBtn = document.getElementById("splash-skip");
-    var dismissed = false;
+const systems=[['01','Revenue Engines','Strengthening, diversifying and sustaining institutional revenue.','AI Development Office',[
+['Revenue Growth & Sustainability','Revenue Diversification & Financial Sustainability Strategy','Revenue Intelligence Agent','Understand revenue dependencies and identify sustainable earned and contributed revenue opportunities.'],['Philanthropy & Fundraising','Fundraising & Development Transformation','Fundraising Intelligence Agent','Strengthen fundraising strategy, campaign planning and development capacity.'],['Grants & Corporate Partnerships','Institutional Funding & Partnership Strategy','Grant & Sponsorship Discovery Agent','Identify qualified funding opportunities and build a targeted partnership pipeline.']]],['02','Relationship Lifecycle','Transforming institutional relationships into long-term strategic assets.','AI Relationship Office',[
+['Student, Family & Alumni Engagement','Student-to-Alumni Lifecycle Strategy','Alumni & Family Engagement Agent','Design engagement pathways that preserve relationships beyond enrollment.'],['Donor & Audience Development','Stakeholder Engagement & Retention Strategy','Donor & Audience Engagement Agent','Develop meaningful engagement and retention strategies.'],['Relationship Intelligence & Institutional Memory','Institutional Relationship & Data Strategy','Relationship Intelligence Agent','Organize authorized relationship histories and strengthen institutional knowledge.']]],['03','Operating Capabilities','Building the institutional capabilities necessary to sustain artistic excellence.','AI Executive Office',[
+['Organizational & Governance Excellence','Institutional Operating Model & Governance Design','Governance & Institutional Knowledge Agent','Strengthen leadership accountability, governance and organizational design.'],['Operational Excellence','Business Process & Operational Transformation','Business Operations Agent','Improve administrative workflows and operational coordination.'],['AI & Digital Transformation','Institutional AI Readiness & Enablement Program','Executive Assistant Agent','Identify valuable AI use cases and establish responsible implementation practices.']]],['04','Execution Discipline','Transforming institutional strategy into measurable results.','AI Strategy & PMO',[
+['Institutional Strategic Planning','Multiyear Strategic Plan & Implementation Roadmap','Strategic Planning Agent','Translate institutional ambitions into strategic priorities and milestones.'],['Strategic Execution & PMO','Strategic Execution & Transformation Office','PMO & Accountability Agent','Strengthen initiative management, risk tracking and accountability.'],['Performance & Impact Management','Institutional Performance & Impact Framework','Performance & Impact Intelligence Agent','Define meaningful KPIs and measure artistic, educational and community impact.']]]];
 
-    function dismissSplash() {
-      if (dismissed) return;
-      dismissed = true;
-      splash.classList.add("is-leaving");
-      html.classList.remove("splash-lock");
-      window.setTimeout(function () {
-        splash.hidden = true;
-      }, reduceMotion ? 0 : 650);
-    }
+const drawer=document.querySelector('#drawer'),panel=document.querySelector('#panel');let previous;const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});function show(title,body){if(!drawer.open)previous=document.activeElement;panel.innerHTML=`<div class="eyebrow">Stagera Consulting</div><h2 id="drawerTitle">${title}</h2>${body}`;if(!drawer.open)drawer.showModal();drawer.scrollTop=0;document.body.style.overflow='hidden';}drawer.addEventListener('close',()=>{document.body.style.overflow='';previous?.focus()});document.querySelector('#close').onclick=()=>drawer.close();drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.close()});const scope=o=>`<p>${o[3]}</p><div class="label">Strategic advisory</div><h3>${o[1]}</h3><p>Assessment, capability design and implementation roadmap.</p><div class="label">AI enablement</div><h3>${o[2]}</h3><p>Configuration, approved integration, testing and deployment; optional ongoing maintenance.</p>`;const office=s=>`<p>${s[2]}</p><h3>Integrated agents</h3><ul>${s[4].map(o=>`<li>${o[2]}</li>`).join('')}</ul><p>Agent monitoring, maintenance, quality assurance, optimization and agreed performance reporting. Scope and human oversight are agreed for each engagement.</p>`;document.querySelector('#systems').innerHTML=systems.map((s,i)=>`<article class="system"><div class="number">${s[0]}</div><h3><button data-system-detail="${i}"><span>${s[1]}</span><span aria-hidden="true">↗</span></button></h3>${s[4].map((o,j)=>`<button data-offer="${i},${j}"><span>${o[0]}</span><span aria-hidden="true">↗</span></button>`).join('')}<div class="office"><small>Managed service</small><button data-office="${i}">${s[3]} <span aria-hidden="true">↗</span></button></div></article>`).join('');
+function list(k){if(['systems','offerings','agents','managed','advisory'].includes(k)){let names={systems:'The Four Systems',offerings:'Service offerings',agents:'AI agent portfolio',managed:'Managed services',advisory:'Strategic advisory solutions'};show(names[k],systems.map((s,i)=>`<h3>${s[0]} · ${s[1]}</h3>${k==='managed'?`<button class="entry" data-office="${i}">${s[3]} ↗</button>`: (k==='systems'?`<p>${s[2]}</p>`:'')+s[4].map((o,j)=>`<details><summary>${o[k==='agents'?2:k==='advisory'?1:0]}</summary>${scope(o)}</details>`).join('')}`).join('')+(k==='agents'?'<p>All implementations require authorized data, testing and appropriate human approval.</p>':''));return}if(k==='chart'){show('Changing economics of arts institutions',`<p>Real change, 2019–2025 (preliminary).</p>${[['Foundation giving',7],['Unrestricted contributed revenue',-16],['Earned revenue',-27],['Ticket sales',-29],['Corporate support',-38],['Membership & subscriptions',-48]].map(([n,v])=>`<div>${n} <b>${v>0?'+':''}${v}%</b></div><div class="bar"><i style="width:${Math.abs(v)*2}%;background:${v>0?'#397c68':'#B79563'}"></i></div>`).join('')}<p class="source">Bars represent absolute magnitude; sign indicates direction. Broader nonprofit arts and culture sector. <a href="https://www.culturaldata.org/national-trends/national-trends-2026/revenue-and-attendance/" target="_blank" rel="noopener">Source: SMU DataArts</a></p>`)}else if(k==='calculator'){show('How resilient is your revenue model?',`<label>Annual revenue: <output id="budgetVal"></output></label><input id="budget" aria-label="Annual revenue" type="range" min="500000" max="25000000" step="500000" value="5000000"><label>Contributed revenue share: <output id="shareVal"></output></label><input id="share" aria-label="Contributed revenue share" type="range" min="0" max="100" value="60"><label>Hypothetical decline: <output id="declineVal"></output></label><input id="decline" aria-label="Hypothetical decline" type="range" min="0" max="50" value="15"><hr><p>Potential annual revenue exposure</p><div class="result" id="exposure" aria-live="polite"></div><p id="percent"></p><p class="source">Illustrative sensitivity analysis; assumes only contributed and earned revenue, with no offsetting changes. Inputs stay in your browser and are not transmitted.</p>`);const update=()=>{let b=+document.querySelector('#budget').value,s=+document.querySelector('#share').value,d=+document.querySelector('#decline').value;document.querySelector('#budgetVal').value=money(b);document.querySelector('#shareVal').value=s+'%';document.querySelector('#declineVal').value=d+'%';document.querySelector('#exposure').textContent=money(b*s*d/10000);document.querySelector('#percent').textContent=(s*d/100).toFixed(1)+'% of annual revenue.'};panel.querySelectorAll('input').forEach(x=>x.oninput=update);update()}else if(k==='principles'){show('Our guiding principles',['Preserve What Works|Protect artistic and institutional strengths.','Fix What Does Not|Address structural weaknesses and fragmented execution.','Scale What Creates Impact|Expand programs and revenue that support mission value.','Invest in Talent|Develop people and leadership capabilities.'].map(x=>{let [a,b]=x.split('|');return `<h3>${a}</h3><p>${b}</p>`}).join(''))}else if(k==='faq'){show('Common questions',`<details><summary>Who do we work with?</summary>Nonprofit performing arts institutions, including dance, opera, theater, orchestras and arts education.</details><details><summary>Can we deploy just one agent?</summary>Yes, with an agreed use case, testing and optional ongoing maintenance.</details><details><summary>Are managed services required?</summary>No. Advisory and implementation can be scoped independently.</details><details><summary>Can we use existing systems?</summary>Where permissions and integration feasibility allow.</details><details><summary>How do we begin?</summary>A focused conversation, followed by a diagnostic, targeted transformation or ongoing partnership.</details>`)}else if(k==='contact'){brief()}else if(k==='review'){show('Website review notes','<p>Capture feedback while reviewing V4.24.</p><textarea id="notes" aria-label="Review notes"></textarea><div class="actions"><button class="btn" id="save">Save locally</button><button class="btn ghost" id="export">Export notes</button></div><p id="status" role="status"></p>');let n=panel.querySelector('#notes');try{n.value=localStorage.getItem('stagera-review-v4')||''}catch{}panel.querySelector('#save').onclick=()=>{try{localStorage.setItem('stagera-review-v4',n.value);panel.querySelector('#status').textContent='Saved in this browser.'}catch{panel.querySelector('#status').textContent='Local storage unavailable; export instead.'}};panel.querySelector('#export').onclick=()=>{let u=URL.createObjectURL(new Blob([n.value],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download='stagera-v4-notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}}}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.list)list(b.dataset.list);if(b.dataset.offer){let [i,j]=b.dataset.offer.split(',').map(Number),s=systems[i],o=s[4][j];show(o[0],scope(o)+(i===1?'<h3>From first experience to lifelong advocacy</h3><p>Participant · Student · Family · Audience · Member · Donor · Ambassador · Legacy supporter. These are interconnected relationships, not a mandatory sequence.</p>':'')+`<button class="entry" data-office="${i}">Related managed service: ${s[3]} ↗</button>`)}if(b.dataset.office!==undefined){let s=systems[+b.dataset.office];show(s[3],office(s))}});
 
-    if (reduceMotion) {
-      dismissSplash();
-    } else {
-      splash.classList.add("is-active");
-      html.classList.add("splash-lock");
-      window.setTimeout(dismissSplash, 5600);
-      if (skipBtn) {
-        skipBtn.addEventListener("click", dismissSplash);
-        skipBtn.focus({ preventScroll: true });
-      }
-      splash.addEventListener("click", function (e) {
-        if (e.target === splash) dismissSplash();
-      });
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") dismissSplash();
-      });
-    }
-  }
+const workflowExamples=[
+['Funding opportunity discovery',['Read a sample funding brief','Screen eligibility and mission fit','Prioritize opportunities','Prepare development action list'],['Illustrative foundation A: education program fit — verify eligibility.','Illustrative sponsor B: community programming fit — research application route.','Next action: development director reviews shortlist before outreach.']],
+['Alumni reengagement',['Read sample authorized engagement records','Identify inactive adult alumni segments','Prepare engagement suggestions','Queue human review'],['Sample segment: adult alumni with no recorded engagement for 24 months.','Suggested action: opt-in alumni update invitation.','Next action: review consent and approve communication.']],
+['Executive briefing',['Read sample meeting notes','Extract decisions and open questions','Draft executive briefing','Queue leadership approval'],['Decision: review next season planning assumptions.','Open question: confirm education program capacity.','Next action: leadership verifies summary and assigns owners.']],
+['Strategic execution',['Read sample initiative tracker','Identify milestone variance','Summarize risks and dependencies','Prepare leadership review'],['Sample milestone: audience campaign plan is overdue.','Dependency: budget approval is pending.','Next action: PMO owner confirms revised milestone and escalation.']]];
+let runToken=0;drawer.addEventListener('close',()=>runToken++);
+function demoFlow(){runToken++;show('Experience an agent workflow',`<p>Explore how an AI-enabled workflow could support your institution. This demonstration uses fictional data and predefined outputs, not a live AI model.</p><label for="workflow">Choose a workflow</label><select id="workflow">${workflowExamples.map((w,i)=>`<option value="${i}">${w[0]}</option>`).join('')}</select><div id="flowSteps"></div><button id="runFlow" class="btn">Run demonstration</button><div id="flowResult" aria-live="polite"></div>`);const choice=panel.querySelector('#workflow'),steps=panel.querySelector('#flowSteps'),run=panel.querySelector('#runFlow'),out=panel.querySelector('#flowResult');const reset=()=>{runToken++;run.disabled=false;out.innerHTML='';steps.innerHTML=workflowExamples[+choice.value][1].map((x,i)=>`<div class="step"><strong>${i+1}. ${x}</strong><small>Ready</small></div>`).join('')};choice.onchange=reset;reset();run.onclick=async()=>{const token=++runToken,w=workflowExamples[+choice.value];run.disabled=true;out.innerHTML='';const rows=[...steps.children];for(const row of rows){row.classList.remove('done');row.querySelector('small').textContent='Ready'}for(const row of rows){if(token!==runToken||!row.isConnected)return;row.querySelector('small').textContent='Processing sample…';await new Promise(r=>setTimeout(r,window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:450));if(token!==runToken||!row.isConnected)return;row.classList.add('done');row.querySelector('small').textContent='Complete'}out.innerHTML=`<div class="brief"><div class="label">Illustrative output · Human review required</div><ul>${w[2].map(x=>`<li>${x}</li>`).join('')}</ul></div><button class="entry" data-office="${choice.value}">Explore related managed service ↗</button>`;run.disabled=false};}
+function advisor(){runToken++;show('Find your starting point',`<p>Answer two questions to receive a tailored, rules-based recommendation. No data is sent or stored.</p><label for="priority">Your institutional priority</label><select id="priority">${systems.map((s,i)=>`<optgroup label="${s[1]}">${s[4].map((o,j)=>`<option value="${i},${j}">${o[0]}</option>`).join('')}</optgroup>`).join('')}</select><label for="engagement">What kind of support do you need?</label><select id="engagement"><option value="0">Develop a strategy or roadmap</option><option value="1">Deploy an AI agent</option><option value="2">Ongoing managed support</option></select><div id="recommendation" aria-live="polite"></div>`);const update=()=>{let [i,j]=panel.querySelector('#priority').value.split(',').map(Number),k=+panel.querySelector('#engagement').value,s=systems[i],o=s[4][j],name=k===0?o[1]:k===1?o[2]:s[3];panel.querySelector('#recommendation').innerHTML=`<div class="brief"><div class="label">Suggested starting point · ${s[1]}</div><h3>${name}</h3><p>${o[3]}</p><p>${['Start with a focused diagnostic and agree on a roadmap.','Start with a scoped use case, authorized data and acceptance testing.','Start with an agreed workflow scope, monitoring and human review.'][k]}</p><button class="entry" ${k===2?`data-office="${i}"`:`data-offer="${i},${j}"`}>Explore this capability ↗</button><button class="btn" data-automation="brief">Prepare conversation brief</button></div>`;panel.querySelector('[data-automation=brief]').onclick=()=>brief(`${s[1]} / ${o[0]}\nRecommended starting point: ${name}`)};panel.querySelectorAll('select').forEach(x=>x.onchange=update);update()}
+function brief(context=''){runToken++;show('Prepare a conversation brief',`<p>Create a short introduction to share with Stagera. This prototype does not submit or email anything.</p><label for="org">Institution (optional)</label><input type="text" id="org" maxlength="150"><label for="goals">Your priorities</label><textarea id="goals" style="min-height:110px"></textarea><button class="btn" id="makeBrief">Generate brief</button><div id="briefOutput" aria-live="polite"></div>`);panel.querySelector('#goals').value=context;panel.querySelector('#makeBrief').onclick=()=>{const text='Stagera consulting inquiry\nInstitution: '+(panel.querySelector('#org').value.trim()||'Not specified')+'\nPriorities: '+(panel.querySelector('#goals').value.trim()||'To be discussed');const el=panel.querySelector('#briefOutput');el.innerHTML='<div class="brief"><pre style="white-space:pre-wrap;font:inherit" id="briefText"></pre><button class="btn" id="downloadBrief">Save brief</button></div>';el.querySelector('#briefText').textContent=text;el.querySelector('#downloadBrief').onclick=()=>{const url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download='stagera-conversation-brief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-automation]');if(!b)return;if(b.dataset.automation==='demo')demoFlow();if(b.dataset.automation==='advisor')advisor()});
 
-  /* ---------------- Mobile nav ---------------- */
-  var toggle = document.getElementById("nav-toggle");
-  var mobileMenu = document.getElementById("mobile-menu");
+// Visible homepage interactions. Final figures remain present if motion is disabled.
+(()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const stats=[...document.querySelectorAll('#opportunity .stat')];const metrics=[...document.querySelectorAll('.herofoot .metric b')];let counterRun=0;
+function count(el, target, suffix='', signed=false, delay=0, token=counterRun){const format=n=>(signed?(n<0?'−':'+'):'')+Math.abs(n)+suffix;if(reduced){el.textContent=format(target);return;}setTimeout(()=>{if(token!==counterRun)return;const start=performance.now();function frame(now){if(token!==counterRun)return;let t=Math.min(1,(now-start)/1100);el.textContent=format(Math.round(target*(1-Math.pow(1-t,3))));if(t<1)requestAnimationFrame(frame);}requestAnimationFrame(frame);},delay);}
+const figures=[-27,-48,-38,7];stats.forEach((el,i)=>{const track=document.createElement('div');track.className='stat-track';track.setAttribute('aria-hidden','true');track.innerHTML='<i style="--target:'+Math.abs(figures[i])*2+'%"></i>';el.append(track);});const group=document.querySelector('#opportunity .stats');if(!reduced)group.classList.add('motion-ready');const replay=document.createElement('div');replay.className='stat-actions';replay.innerHTML='<button class="textlink" type="button">Replay figures ↻</button>';group.after(replay);function animateStats(){counterRun++;const token=counterRun;stats.forEach((el,i)=>{el.classList.remove('is-live');const b=el.querySelector('b');b.textContent=(figures[i]<0?'−':'+')+Math.abs(figures[i])+'%';count(b,figures[i],'%',true,i*130,token);setTimeout(()=>{if(token===counterRun)el.classList.add('is-live')},i*130+40);});}replay.querySelector('button').onclick=animateStats;
+const cards=[...document.querySelectorAll('#systems .system')],tabs=[...document.querySelectorAll('[data-preview]')],insight=document.querySelector('#system-insight'),tour=document.querySelector('#tour');let timer=null,index=0,started=false;function highlight(i){index=i;cards.forEach((c,j)=>c.classList.toggle('is-highlight',j===i));tabs.forEach((t,j)=>t.setAttribute('aria-pressed',String(j===i)));insight.innerHTML='<strong>'+systems[i][0]+' — '+systems[i][1]+'</strong> · '+systems[i][2];}function stop(){clearTimeout(timer);timer=null;tour.textContent='Play systems overview ▷';}function play(){stop();highlight(0);tour.textContent='Pause overview Ⅱ';function next(){if(index===3){stop();return;}highlight(index+1);timer=setTimeout(next,2200);}timer=setTimeout(next,2200);}tour.onclick=()=>timer?stop():play();tabs.forEach((t,i)=>t.onclick=()=>{stop();highlight(i)});cards.forEach((c,i)=>{c.addEventListener('focusin',()=>{stop();highlight(i)});c.addEventListener('pointerenter',()=>{if(timer)stop();highlight(i)});});document.addEventListener('click',e=>{const b=e.target.closest('[data-system-detail]');if(!b)return;stop();const i=+b.dataset.systemDetail;highlight(i);const s=systems[i];show(s[1],'<p>'+s[2]+'</p>'+s[4].map((o,j)=>'<button class="entry" data-offer="'+i+','+j+'">'+o[0]+' ↗</button>').join('')+'<button class="entry" data-office="'+i+'">'+s[3]+' ↗</button>');});highlight(0);
+if('IntersectionObserver' in window&&!reduced){const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(!e.isIntersecting)return;observer.unobserve(e.target);if(e.target===group)animateStats();else if(e.target.id==='systems'&&!started){started=true;play();}})},{threshold:.22});observer.observe(group);observer.observe(document.querySelector('#systems'));}else{stats.forEach(e=>e.classList.add('is-live'));}document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+})();
 
-  function closeMenu() {
-    if (!mobileMenu) return;
-    mobileMenu.hidden = true;
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.setAttribute("aria-label", "Open menu");
-  }
-  function openMenu() {
-    if (!mobileMenu) return;
-    mobileMenu.hidden = false;
-    toggle.setAttribute("aria-expanded", "true");
-    toggle.setAttribute("aria-label", "Close menu");
-  }
-  if (toggle && mobileMenu) {
-    toggle.addEventListener("click", function () {
-      var isOpen = toggle.getAttribute("aria-expanded") === "true";
-      isOpen ? closeMenu() : openMenu();
-    });
-    mobileMenu.querySelectorAll("a").forEach(function (a) {
-      a.addEventListener("click", closeMenu);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeMenu();
-    });
-  }
+(()=>{const section=document.querySelector('#about');const replay=section.querySelector('.about-replay');const preference=matchMedia('(prefers-reduced-motion: reduce)');function play(){if(preference.matches)return;section.classList.remove('about-playing');void section.offsetWidth;section.classList.add('about-playing');}if(!preference.matches){replay.hidden=false;replay.onclick=play;if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();play();}},{threshold:.2});observer.observe(section);}}})();
 
-  /* ---------------- Smooth anchor scroll w/ focus management ---------------- */
-  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
-    link.addEventListener("click", function (e) {
-      var id = link.getAttribute("href").slice(1);
-      var target = id && document.getElementById(id);
-      if (!target) return;
-      e.preventDefault();
-      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-      window.setTimeout(function () {
-        if (!target.hasAttribute("tabindex")) {
-          target.setAttribute("tabindex", "-1");
-        }
-        target.focus({ preventScroll: true });
-      }, reduceMotion ? 0 : 500);
-    });
-  });
 
-  /* ---------------- Active nav link on scroll ---------------- */
-  var navLinks = document.querySelectorAll(".nav__links a");
-  var navSections = ["home", "model", "services", "about", "impact", "media", "contact"]
-    .map(function (id) { return document.getElementById(id); })
-    .filter(Boolean);
 
-  if (navSections.length && "IntersectionObserver" in window) {
-    var navObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            navLinks.forEach(function (l) {
-              l.classList.toggle("is-active", l.getAttribute("href") === "#" + entry.target.id);
-            });
-          }
-        });
-      },
-      { rootMargin: "-45% 0px -50% 0px" }
-    );
-    navSections.forEach(function (s) { navObserver.observe(s); });
-  }
-
-  /* ---------------- Reveal on scroll ---------------- */
-  var revealTargets = document.querySelectorAll(
-    ".principle, .impact-col, .media-item, .process__step, " +
-    ".equation, .pem-feature, .faq-item, .numbers-stat"
-  );
-  revealTargets.forEach(function (el) { el.classList.add("reveal"); });
-
-  var slideTargets = document.querySelectorAll(".slide-in");
-
-  if ("IntersectionObserver" in window && !reduceMotion) {
-    var revealObserver = new IntersectionObserver(
-      function (entries, obs) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.01, rootMargin: "0px 0px 200px 0px" }
-    );
-    revealTargets.forEach(function (el) { revealObserver.observe(el); });
-    slideTargets.forEach(function (el) { revealObserver.observe(el); });
-  } else {
-    revealTargets.forEach(function (el) { el.classList.add("is-visible"); });
-    slideTargets.forEach(function (el) { el.classList.add("is-visible"); });
-  }
-
-  /* ---------------- Relationship Lifecycle — staggered reveal ---------------- */
-  var journeyList = document.querySelector(".journey");
-  if (journeyList) {
-    if (reduceMotion) {
-      journeyList.classList.add("is-visible");
-    } else {
-      journeyList.classList.add("js-stagger");
-      if ("IntersectionObserver" in window) {
-        var journeyObserver = new IntersectionObserver(
-          function (entries, obs) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                journeyList.classList.add("is-visible");
-                obs.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.2 }
-        );
-        journeyObserver.observe(journeyList);
-      } else {
-        journeyList.classList.add("is-visible");
-      }
-    }
-  }
-
-  /* ---------------- Engagement carousel ---------------- */
-  var engScroll = document.getElementById("engagement-scroll");
-  if (engScroll) {
-    document.querySelectorAll(".engagement-controls__btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var dir = parseInt(btn.getAttribute("data-dir"), 10);
-        var card = engScroll.querySelector(".engagement-card");
-        var amount = card ? card.getBoundingClientRect().width + 24 : 320;
-        engScroll.scrollBy({ left: amount * dir, behavior: reduceMotion ? "auto" : "smooth" });
-      });
-    });
-
-    var engCards = engScroll.querySelectorAll(".engagement-card");
-    var engSpacerStart = engScroll.querySelector(".engagement-spacer--start");
-    var engSpacerEnd = engScroll.querySelector(".engagement-spacer--end");
-    if (engCards.length) {
-      var engTicking = false;
-      function updateEngScale() {
-        if (reduceMotion) return;
-        var containerRect = engScroll.getBoundingClientRect();
-        var centerX = containerRect.left + containerRect.width / 2;
-        engCards.forEach(function (card) {
-          var r = card.getBoundingClientRect();
-          var cardCenter = r.left + r.width / 2;
-          var dist = Math.abs(centerX - cardCenter);
-          var maxDist = containerRect.width / 2 + r.width / 2;
-          var ratio = Math.min(dist / maxDist, 1);
-          var scale = 1 - ratio * 0.16;
-          var opacity = 1 - ratio * 0.45;
-          card.style.transform = "scale(" + scale.toFixed(3) + ")";
-          card.style.opacity = opacity.toFixed(3);
-        });
-        engTicking = false;
-      }
-      function onEngScroll() {
-        if (!engTicking) {
-          window.requestAnimationFrame(updateEngScale);
-          engTicking = true;
-        }
-      }
-      function setEngSpacers() {
-        if (!engSpacerStart || !engSpacerEnd || !engCards.length) return 0;
-        var cardWidth = parseFloat(window.getComputedStyle(engCards[0]).width) || 0;
-        var pad = Math.max(0, (engScroll.clientWidth - cardWidth) / 2);
-        engSpacerStart.style.width = pad + "px";
-        engSpacerEnd.style.width = pad + "px";
-        return pad;
-      }
-      setEngSpacers();
-      engScroll.scrollLeft = 0;
-      updateEngScale();
-      engScroll.addEventListener("scroll", onEngScroll, { passive: true });
-      window.addEventListener("resize", function () {
-        setEngSpacers();
-        onEngScroll();
-      });
-    }
-  }
-
-  /* ---------------- Model — sticky scrollytelling ---------------- */
-  var pemPanels = document.querySelectorAll(".pem-panel");
-  var pemNavItems = document.querySelectorAll(".pem-nav__item");
-  if (pemPanels.length) {
-    if ("IntersectionObserver" in window && !reduceMotion) {
-      var pemObserver = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              var idx = entry.target.getAttribute("data-pem-panel");
-              pemPanels.forEach(function (p) { p.classList.remove("is-active"); });
-              entry.target.classList.add("is-active");
-              pemNavItems.forEach(function (item) {
-                item.classList.toggle("is-active", item.getAttribute("data-pem-nav") === idx);
-              });
-            }
-          });
-        },
-        { threshold: 0.01, rootMargin: "-40% 0px -40% 0px" }
-      );
-      pemPanels.forEach(function (p) { pemObserver.observe(p); });
-    } else {
-      pemPanels.forEach(function (p) { p.classList.add("is-active"); });
-    }
-  }
-
-  /* ---------------- By the Numbers — count-up ---------------- */
-  var statEls = document.querySelectorAll(".numbers-stat__value, .hero__chip-value");
-  function runCount(el) {
-    var target = parseFloat(el.getAttribute("data-count-to"), 10);
-    var prefix = el.getAttribute("data-prefix") || "";
-    var suffix = el.getAttribute("data-suffix") || "";
-    if (reduceMotion || isNaN(target)) {
-      el.textContent = prefix + target + suffix;
-      return;
-    }
-    var duration = 1400;
-    var start = null;
-    function step(ts) {
-      if (start === null) start = ts;
-      var progress = Math.min((ts - start) / duration, 1);
-      var eased = 1 - Math.pow(1 - progress, 3);
-      var value = Math.round(target * eased);
-      el.textContent = prefix + value + suffix;
-      if (progress < 1) window.requestAnimationFrame(step);
-    }
-    window.requestAnimationFrame(step);
-  }
-  if (statEls.length) {
-    if ("IntersectionObserver" in window) {
-      var statObserver = new IntersectionObserver(
-        function (entries, obs) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              runCount(entry.target);
-              obs.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.4 }
-      );
-      statEls.forEach(function (el) { statObserver.observe(el); });
-    } else {
-      statEls.forEach(runCount);
-    }
-  }
-
-  /* ---------------- Services tabs ---------------- */
-  var tabList = document.querySelector(".tabs__list");
-  if (tabList) {
-    var tabs = Array.prototype.slice.call(tabList.querySelectorAll('[role="tab"]'));
-    var panelsWrap = document.querySelector(".tabs__panels");
-
-    function selectTab(tab) {
-      tabs.forEach(function (t) {
-        var selected = t === tab;
-        t.setAttribute("aria-selected", selected ? "true" : "false");
-        t.tabIndex = selected ? 0 : -1;
-        t.classList.toggle("is-active", selected);
-      });
-      var targetId = tab.getAttribute("aria-controls");
-      panelsWrap.querySelectorAll('[role="tabpanel"]').forEach(function (p) {
-        var show = p.id === targetId;
-        p.hidden = !show;
-        p.classList.toggle("is-active", show);
-      });
-    }
-
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener("click", function () { selectTab(tab); });
-      tab.addEventListener("keydown", function (e) {
-        var newIndex = null;
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") newIndex = (i + 1) % tabs.length;
-        if (e.key === "ArrowLeft" || e.key === "ArrowUp") newIndex = (i - 1 + tabs.length) % tabs.length;
-        if (e.key === "Home") newIndex = 0;
-        if (e.key === "End") newIndex = tabs.length - 1;
-        if (newIndex !== null) {
-          e.preventDefault();
-          tabs[newIndex].focus();
-          selectTab(tabs[newIndex]);
-        }
-      });
-    });
-  }
-
-  /* ---------------- Sticky header shrink shadow ---------------- */
-  var header = document.getElementById("site-header");
-  if (header) {
-    var lastState = false;
-    window.addEventListener(
-      "scroll",
-      function () {
-        var scrolled = window.scrollY > 12;
-        if (scrolled !== lastState) {
-          header.style.boxShadow = scrolled ? "0 8px 24px -12px rgba(0,0,0,.45)" : "none";
-          lastState = scrolled;
-        }
-      },
-      { passive: true }
-    );
-  }
-
-  /* ---------------- Footer year ---------------- */
-  var yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
+(()=>{
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const metrics=document.querySelector('.herofoot'), solutions=document.querySelector('#solutions');
+const buttons=[...metrics.querySelectorAll('.metric')];buttons.forEach((b,i)=>{b.style.setProperty('--stage-delay',i*230+'ms');const rail=document.createElement('span');rail.className='metric-rail';rail.setAttribute('aria-hidden','true');rail.innerHTML='<i></i>';b.append(rail);});const sweep=document.createElement('div');sweep.className='metric-sweep';sweep.setAttribute('aria-hidden','true');metrics.append(sweep);
+const cards=[...solutions.querySelectorAll('.model')];cards.forEach((c,i)=>{c.style.setProperty('--stage-delay',(200+i*420)+'ms');});
+let token=0;function animateMetrics(){const run=++token;metrics.classList.remove('stage-play');void metrics.offsetWidth;if(motion.matches){buttons.forEach((b,i)=>b.querySelector('b').textContent=[4,12,12,4][i]);return}metrics.classList.add('stage-play');buttons.forEach((b,i)=>{const n=b.querySelector('b'),target=[4,12,12,4][i];setTimeout(()=>{if(run!==token)return;const begin=performance.now();function tick(t){if(run!==token)return;if(motion.matches){n.textContent=target;return}const f=Math.min(1,(t-begin)/1050);n.textContent=Math.round(target*(1-(1-f)**3));if(f<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)},230*i)})}
+function animateSolutions(){solutions.classList.remove('stage-play');void solutions.offsetWidth;if(!motion.matches)solutions.classList.add('stage-play')}
+function replay(parent,fn,cls){const row=document.createElement('div');row.className=cls;const b=document.createElement('button');b.type='button';b.className='textlink motion-replay';b.textContent='Replay animation ↻';b.onclick=fn;row.append(b);parent.append(row)}
+replay(metrics,animateMetrics,'portfolio-motion-tools');replay(solutions.querySelector('.wrap'),animateSolutions,'solution-motion-tools');
+function enterSystems(){document.querySelectorAll('#systems .system').forEach((c,i)=>{c.style.setProperty('--stage-delay',i*150+'ms');c.classList.add('stage-enter')})}
+const groups=new Map([[metrics,animateMetrics],[solutions.querySelector('.models'),animateSolutions],[document.querySelector('#systems'),enterSystems]]);if(!motion.matches){if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){observer.unobserve(e.target);groups.get(e.target)()}})},{threshold:.15});groups.forEach((fn,el)=>observer.observe(el))}else groups.forEach(fn=>fn())}
+const panel=document.querySelector('#panel');if(panel)new MutationObserver(records=>{if(motion.matches||!records.some(r=>r.target===panel))return;[...panel.children].forEach((e,i)=>{e.classList.add('stage-detail');e.style.setProperty('--stage-delay',Math.min(i*65,420)+'ms')})}).observe(panel,{childList:true});
 })();
