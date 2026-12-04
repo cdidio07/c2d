@@ -64,6 +64,19 @@ const panel=document.querySelector('#panel');if(panel)new MutationObserver(recor
   const form = document.getElementById('get-in-touch-form');
   if (!form) return;
   const status = document.getElementById('gf-status');
+
+  const toggle = document.getElementById('connect-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const willOpen = !form.classList.contains('is-open');
+      form.classList.toggle('is-open', willOpen);
+      toggle.setAttribute('aria-expanded', String(willOpen));
+      toggle.textContent = willOpen ? 'Hide form' : 'Connect';
+      if (willOpen) {
+        window.setTimeout(() => form.querySelector('#gf-name').focus(), 300);
+      }
+    });
+  }
   const loadedAt = Date.now();
 
   function mailtoFallback(data) {
