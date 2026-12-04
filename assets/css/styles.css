@@ -122,7 +122,6 @@
 
 
 /* V4.24: company-led About, independent of founder affiliations */
-#about.section{padding-bottom:clamp(44px,6vw,88px)}
 #about .company-about{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,6vw,80px);align-items:center}
 #about .company-story{min-width:0}
 #about .about-headline{max-width:760px}
